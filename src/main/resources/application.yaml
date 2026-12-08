@@ -1,0 +1,22 @@
+
+spring:
+  application:
+    name: CyberShieldPakistan
+
+  config:
+    import: optional:file:C:/Users/latitude7390/IdeaProjects/CyberShieldPakistan/config/application-secrets.yml
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+
+server:
+  port: 8080
+
+app:
+  moderator:
+    email: moderator@cybershield.pk
