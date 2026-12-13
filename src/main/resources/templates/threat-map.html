@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+
+<head>
+    <th:block th:replace="~{fragments/layout :: headAssets('Pakistan Cyber Threat Map')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/vendor/leaflet/leaflet.css}">
+</head>
+
+<body>
+
+<div class="cs-shell">
+
+    <aside th:replace="~{fragments/layout :: sidebar('map', true)}"></aside>
+
+    <div class="cs-main">
+
+        <header th:replace="~{fragments/layout :: topbar('Threat intelligence', 'Pakistan threat map')}"></header>
+
+        <main class="cs-content">
+
+            <div class="cs-pagehead">
+                <div>
+                    <h1>Pakistan Cyber Threat Map</h1>
+                    <p>
+                        Explore the geographical distribution of
+                        community-reported cyber incidents across Pakistan.
+                    </p>
+                </div>
+                <div class="actions">
+                    <a th:href="@{/moderator/analytics}" class="btn btn-outline-secondary">
+                        <svg th:replace="~{fragments/layout :: icon('chart')}"></svg> Regional analytics
+                    </a>
+                </div>
+            </div>
+
+            <div class="alert alert-info">
+                <strong>Important:</strong>
+                This map displays community-submitted incident reports.
+                These figures should not be interpreted as verified crime rates.
+                Only aggregated regional information is displayed.
+            </div>
+
+            <div class="g12">
+
+                <!-- Map -->
+                <section class="c8">
+                    <div class="cs-card">
+
+                        <div class="cs-card-head">
+                            <div>
+                                <h2 class="cs-card-title"><svg th:replace="~{fragments/layout :: icon('map')}"></svg> Provincial Incident Distribution</h2>
+                                <p class="cs-card-sub">Select a province to zoom in and see its top cities.</p>
+                            </div>
+                        </div>
+
+                        <div id="mapError"
+                             class="alert alert-danger"
+                             style="display:none;">
+                            The geographical map could not be loaded.
+                            Please check your GeoJSON file and internet connection.
+                        </div>
+
+                        <div id="mapLoading" class="map-loading">
+                            Loading Pakistan geographical boundaries...
+                        </div>
+
+                        <div id="pakistanMap"></div>
+
+                    </div>
+                </section>
+
+                <!-- Side panel -->
+                <aside class="c4">
+                    <div class="d-flex flex-column gap-3">
+
+                        <div class="cs-kpi k-cyan">
+                            <span class="cs-kpi-ic"><svg th:replace="~{fragments/layout :: icon('inbox')}"></svg></span>
+                            <div>
+                                <div class="cs-kpi-val" id="mapTotal">0</div>
+                                <div class="cs-kpi-lbl">Reported incidents on the map</div>
+                            </div>
+                        </div>
+
+                        <div class="cs-card">
+                            <div class="cs-card-head">
+                                <h2 class="cs-card-title"><svg th:replace="~{fragments/layout :: icon('trend')}"></svg> Most reported regions</h2>
+                            </div>
+                            <ol class="rank-list" id="rankList"></ol>
+                            <p class="cs-empty mb-0 py-3" id="rankEmpty" hidden>No incident data available yet.</p>
+                        </div>
+
+                        <div class="cs-card flush">
+
+                            <div class="cs-card-head">
+                                <h2 class="cs-card-title"><svg th:replace="~{fragments/layout :: icon('list')}"></svg> Province-wise Reported Incidents</h2>
+                            </div>
+
+                            <div class="table-responsive mt-3">
+
+                                <table class="table table-hover align-middle" style="min-width:0">
+
+                                    <thead>
+                                    <tr>
+                                        <th>Province / Region</th>
+                                        <th>Reported Incidents</th>
+                                    </tr>
+                                    </thead>
+
+                                    <tbody>
+
+                                    <tr th:each="stat : ${provinceStats}">
+                                        <td th:text="${stat[0]}"></td>
+
+                                        <td>
+                                            <span class="cs-badge st-submitted"
+                                                  th:text="${stat[1]}">
+                                            </span>
+                                        </td>
+                                    </tr>
+
+                                    <tr th:if="${#lists.isEmpty(provinceStats)}">
+                                        <td colspan="2"
+                                            class="text-center text-muted">
+                                            No incident data available yet.
+                                        </td>
+                                    </tr>
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </aside>
+
+            </div>
+
+        </main>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script th:src="@{/js/vendor/leaflet.js}"></script>
+
+<script th:inline="javascript">
+
+    // Database province statistics
+    const provinceStats = /*[[${provinceStats}]]*/ [];
+
+    // Initialize map
+    const map = L.map('pakistanMap', {
+        scrollWheelZoom: true
+    }).setView([30.3753, 69.3451], 5);
+
+    // OpenStreetMap base layer
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 12
+    }).addTo(map);
+
+    // Store province counts
+    const provinceCounts = {};
+
+    provinceStats.forEach(function (item) {
+
+        const name = normalizeProvince(item[0]);
+
+        provinceCounts[name] = Number(item[1]);
+
+    });
+
+    // Normalize province names
+    function normalizeProvince(name) {
+
+        const value = String(name)
+            .trim()
+            .toLowerCase()
+            .replace(/[_-]/g, ' ')
+            .replace(/\s+/g, ' ');
+
+        const aliases = {
+
+            'azad kashmir': 'azad jammu and kashmir',
+            'kashmir': 'azad jammu and kashmir',
+            'ajk': 'azad jammu and kashmir',
+
+            'kpk': 'khyber pakhtunkhwa',
+            'north west frontier province': 'khyber pakhtunkhwa',
+
+            'islamabad': 'islamabad capital territory',
+            'federal capital': 'islamabad capital territory',
+
+            'northern areas': 'gilgit baltistan',
+            'gilgit baltistan': 'gilgit baltistan',
+
+            'fata': 'federally administered tribal areas',
+
+            'sind': 'sindh'
+
+        };
+
+        return aliases[value] || value;
+    }
+
+    // Get province incident count
+    function getIncidentCount(regionName) {
+
+        const normalized = normalizeProvince(regionName);
+
+        return provinceCounts[normalized] || 0;
+    }
+
+    // Province colors
+    function getProvinceColor(count) {
+
+        if (count === 0) return '#3B4A63';
+        if (count < 10) return '#86efac';
+        if (count < 20) return '#facc15';
+        if (count < 50) return '#f97316';
+
+        return '#dc2626';
+    }
+
+    // Province style
+    function provinceStyle(feature) {
+
+        const name = feature.properties.NAME_1 ||
+            feature.properties.name ||
+            'Unknown';
+
+        const count = getIncidentCount(name);
+
+        return {
+            fillColor: getProvinceColor(count),
+            weight: 1.5,
+            opacity: 1,
+            color: '#0B1220',
+            fillOpacity: 0.85
+        };
+    }
+
+    // GeoJSON layer reference
+    let geoJsonLayer;
+
+    // Province interaction
+    function onEachProvince(feature, layer) {
+
+        const name = feature.properties.NAME_1 ||
+            feature.properties.name ||
+            'Unknown';
+
+        const count = getIncidentCount(name);
+
+        layer.bindTooltip(name);
+
+        layer.on({
+
+            mouseover: function (event) {
+
+                event.target.setStyle({
+                    weight: 3,
+                    color: '#ffffff',
+                    fillOpacity: 0.95
+                });
+
+            },
+
+            mouseout: function (event) {
+
+                geoJsonLayer.resetStyle(event.target);
+
+            },
+
+            click: async function (event) {
+
+                map.fitBounds(event.target.getBounds());
+
+                layer.bindPopup(
+                    '<strong>' + name + '</strong><hr>' +
+                    '<strong>Total Reports:</strong> ' + count +
+                    '<br><br>Loading city statistics...'
+                ).openPopup();
+
+                try {
+
+                    const response = await fetch(
+                        '/moderator/threat-map/cities?province=' +
+                        encodeURIComponent(name)
+                    );
+
+                    if (!response.ok) {
+                        throw new Error('Could not load city statistics');
+                    }
+
+                    const cities = await response.json();
+
+                    let cityHtml = '';
+
+                    if (!cities || cities.length === 0) {
+
+                        cityHtml =
+                            '<p>No city-level reports available.</p>';
+
+                    } else {
+
+                        cityHtml = '<strong>Top 5 Cities</strong><br>';
+
+                        cities.forEach(function (city) {
+
+                            const cityName = document.createElement('span');
+                            cityName.textContent = city[0];
+
+                            const cityCount = document.createElement('strong');
+                            cityCount.textContent = city[1];
+
+                            const row = document.createElement('div');
+                            row.className = 'd-flex justify-content-between';
+
+                            row.appendChild(cityName);
+                            row.appendChild(cityCount);
+
+                            cityHtml += row.outerHTML;
+
+                        });
+
+                    }
+
+                    layer.setPopupContent(
+                        '<strong>' + name + '</strong><hr>' +
+                        '<strong>Total Reports:</strong> ' + count +
+                        '<br><br>' + cityHtml
+                    );
+
+                } catch (error) {
+
+                    console.error('City statistics error:', error);
+
+                    layer.setPopupContent(
+                        '<strong>' + name + '</strong><hr>' +
+                        '<strong>Total Reports:</strong> ' + count +
+                        '<br><br>City statistics could not be loaded.'
+                    );
+
+                }
+
+            }
+
+        });
+
+    }
+
+    // Load Pakistan province boundaries
+    fetch('/pakistan-provinces.json')
+
+        .then(function (response) {
+
+            if (!response.ok) {
+                throw new Error('GeoJSON file not found');
+            }
+
+            return response.json();
+
+        })
+
+        .then(function (geoData) {
+
+            geoJsonLayer = L.geoJSON(geoData, {
+
+                style: provinceStyle,
+
+                onEachFeature: onEachProvince
+
+            }).addTo(map);
+
+            map.fitBounds(geoJsonLayer.getBounds());
+
+            document.getElementById('mapLoading').style.display = 'none';
+
+        })
+
+        .catch(function (error) {
+
+            console.error('Map loading error:', error);
+
+            document.getElementById('mapLoading').style.display = 'none';
+
+            document.getElementById('mapError').style.display = 'block';
+
+        });
+
+    // Map legend
+    const legend = L.control({
+        position: 'bottomright'
+    });
+
+    legend.onAdd = function () {
+
+        const div = L.DomUtil.create('div', 'map-legend');
+
+        div.innerHTML =
+            '<strong>Reported Incidents</strong><br>' +
+            '<span class="legend-color" style="background:#3B4A63"></span> 0<br>' +
+            '<span class="legend-color" style="background:#86efac"></span> 1–9<br>' +
+            '<span class="legend-color" style="background:#facc15"></span> 10–19<br>' +
+            '<span class="legend-color" style="background:#f97316"></span> 20–49<br>' +
+            '<span class="legend-color" style="background:#dc2626"></span> 50+';
+
+        return div;
+    };
+
+    legend.addTo(map);
+
+</script>
+
+<!-- Display-only: side panel figures built from the same provinceStats the map uses -->
+<script>
+    (function () {
+        var rows = Array.isArray(provinceStats) ? provinceStats : [];
+        var total = rows.reduce(function (t, r) { return t + (Number(r[1]) || 0); }, 0);
+        document.getElementById('mapTotal').textContent = total;
+        var list = document.getElementById('rankList');
+        var max = rows.reduce(function (m, r) { return Math.max(m, Number(r[1]) || 0); }, 0);
+        if (!rows.length || !max) { document.getElementById('rankEmpty').hidden = false; return; }
+        rows.slice(0, 5).forEach(function (r) {
+            var li = document.createElement('li');
+            var top = document.createElement('div'); top.className = 'row-top';
+            var name = document.createElement('span'); name.textContent = r[0];
+            var val = document.createElement('strong'); val.className = 'num'; val.textContent = r[1];
+            top.appendChild(name); top.appendChild(val);
+            var bar = document.createElement('div'); bar.className = 'bar';
+            var fill = document.createElement('span'); fill.style.width = Math.max(4, Math.round((Number(r[1]) / max) * 100)) + '%';
+            bar.appendChild(fill);
+            li.appendChild(top); li.appendChild(bar);
+            list.appendChild(li);
+        });
+    })();
+</script>
+
+</body>
+</html>

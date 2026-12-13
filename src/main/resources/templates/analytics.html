@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head>
+    <th:block th:replace="~{fragments/layout :: headAssets('Threat Analytics')}"></th:block>
+</head>
+
+<body>
+
+<div class="cs-shell">
+
+    <aside th:replace="~{fragments/layout :: sidebar('analytics', true)}"></aside>
+
+    <div class="cs-main">
+
+        <header th:replace="~{fragments/layout :: topbar('Threat intelligence', 'Regional analytics')}"></header>
+
+        <main class="cs-content">
+
+            <div class="cs-pagehead">
+                <div>
+                    <h1>Regional Cyber Threat Analytics</h1>
+                    <p>
+                        Analysis of community-reported cyber incidents across Pakistan.
+                        These figures represent submitted reports, not verified crime rates.
+                    </p>
+                </div>
+                <div class="actions">
+                    <a th:href="@{/moderator/threat-map}" class="btn btn-outline-secondary">
+                        <svg th:replace="~{fragments/layout :: icon('map')}"></svg> Threat map
+                    </a>
+                </div>
+            </div>
+
+            <!-- Summary KPIs, computed in the browser from the chart data below -->
+            <div class="auto-grid kpi-row mb-4">
+                <div class="cs-kpi k-blue">
+                    <span class="cs-kpi-ic"><svg th:replace="~{fragments/layout :: icon('inbox')}"></svg></span>
+                    <div><div class="cs-kpi-val" id="kpiTotal">–</div><div class="cs-kpi-lbl">Reported incidents</div></div>
+                </div>
+                <div class="cs-kpi k-cyan">
+                    <span class="cs-kpi-ic"><svg th:replace="~{fragments/layout :: icon('map')}"></svg></span>
+                    <div><div class="cs-kpi-val" id="kpiProvince" style="font-size:1.25rem">–</div><div class="cs-kpi-lbl">Most reported region</div></div>
+                </div>
+                <div class="cs-kpi k-amber">
+                    <span class="cs-kpi-ic"><svg th:replace="~{fragments/layout :: icon('radar')}"></svg></span>
+                    <div><div class="cs-kpi-val" id="kpiCategory" style="font-size:1.25rem">–</div><div class="cs-kpi-lbl">Most reported category</div></div>
+                </div>
+                <div class="cs-kpi k-green">
+                    <span class="cs-kpi-ic"><svg th:replace="~{fragments/layout :: icon('trend')}"></svg></span>
+                    <div><div class="cs-kpi-val" id="kpiMonth" style="font-size:1.25rem">–</div><div class="cs-kpi-lbl">Busiest month</div></div>
+                </div>
+            </div>
+
+            <div class="g12">
+
+                <div class="c6">
+                    <div class="cs-card">
+                        <div class="cs-card-head">
+                            <div>
+                                <h2 class="cs-card-title"><svg th:replace="~{fragments/layout :: icon('map')}"></svg> Incidents by Province</h2>
+                                <p class="cs-card-sub">Province or region chosen by the reporter.</p>
+                            </div>
+                        </div>
+                        <div class="chart-box tall">
+                            <canvas id="provinceChart" aria-label="Bar chart of incidents by province" role="img"></canvas>
+                            <div class="chart-empty">No incident data yet.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="c6">
+                    <div class="cs-card">
+                        <div class="cs-card-head">
+                            <div>
+                                <h2 class="cs-card-title"><svg th:replace="~{fragments/layout :: icon('pin')}"></svg> Incidents by City</h2>
+                                <p class="cs-card-sub">Top 10 cities by number of reports.</p>
+                            </div>
+                        </div>
+                        <div class="chart-box tall">
+                            <canvas id="cityChart" aria-label="Bar chart of incidents by city" role="img"></canvas>
+                            <div class="chart-empty">No incident data yet.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="c5">
+                    <div class="cs-card">
+                        <div class="cs-card-head">
+                            <div>
+                                <h2 class="cs-card-title"><svg th:replace="~{fragments/layout :: icon('radar')}"></svg> Incidents by Category</h2>
+                                <p class="cs-card-sub">Share of reports per incident type.</p>
+                            </div>
+                        </div>
+                        <div class="chart-box tall">
+                            <canvas id="categoryChart" aria-label="Doughnut chart of incidents by category" role="img"></canvas>
+                            <div class="chart-empty">No incident data yet.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="c7">
+                    <div class="cs-card">
+                        <div class="cs-card-head">
+                            <div>
+                                <h2 class="cs-card-title"><svg th:replace="~{fragments/layout :: icon('trend')}"></svg> Monthly Reported Incident Trends</h2>
+                                <p class="cs-card-sub">Reports submitted per calendar month.</p>
+                            </div>
+                        </div>
+                        <div class="chart-box tall">
+                            <canvas id="monthlyChart" aria-label="Line chart of incidents per month" role="img"></canvas>
+                            <div class="chart-empty">No incident data yet.</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+
+<!-- Same data the original page fed to its charts; also read by the dashboard -->
+<script type="application/json" id="analytics-data" th:inline="javascript">
+{
+  "province": /*[[${provinceStats}]]*/ [],
+  "city": /*[[${cityStats}]]*/ [],
+  "category": /*[[${categoryStats}]]*/ [],
+  "monthly": /*[[${monthlyStats}]]*/ []
+}
+</script>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/vendor/chart.umd.js}"></script>
+<script th:src="@{/js/cs-charts.js}"></script>
+
+<script>
+    (function () {
+        var data = JSON.parse(document.getElementById('analytics-data').textContent);
+        var provinceStats = data.province || [];
+        var cityStats = data.city || [];
+        var categoryStats = data.category || [];
+        var monthlyStats = data.monthly || [];
+
+        CS.bar('provinceChart', provinceStats, { label: 'Reported incidents' });
+        CS.bar('cityChart', cityStats.slice(0, 10), { label: 'Reported incidents', horizontal: true });
+        CS.doughnut('categoryChart', categoryStats);
+        CS.line('monthlyChart', monthlyStats, { label: 'Reported incidents' });
+
+        function sum(rows) { return rows.reduce(function (t, r) { return t + (Number(r[1]) || 0); }, 0); }
+        function top(rows) {
+            var best = null;
+            rows.forEach(function (r) { if (!best || Number(r[1]) > Number(best[1])) best = r; });
+            return best ? String(best[0]) + ' (' + Number(best[1]) + ')' : '–';
+        }
+        document.getElementById('kpiTotal').textContent = categoryStats.length ? sum(categoryStats) : (provinceStats.length ? sum(provinceStats) : '0');
+        document.getElementById('kpiProvince').textContent = top(provinceStats);
+        document.getElementById('kpiCategory').textContent = top(categoryStats);
+        document.getElementById('kpiMonth').textContent = top(monthlyStats);
+    })();
+</script>
+
+</body>
+</html>
