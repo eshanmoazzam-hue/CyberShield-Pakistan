@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--
+    CyberShield Pakistan — shared layout fragments.
+    Presentation only. Every link keeps its original th:href target; the logout
+    form keeps th:action="@{/logout}" so Thymeleaf still injects the CSRF token.
+-->
+<head>
+    <!-- Common <head> content: usage  <th:block th:replace="~{fragments/layout :: headAssets('Page title')}"/> -->
+    <th:block th:fragment="headAssets(title)">
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="color-scheme" content="dark">
+        <meta name="theme-color" content="#0B1220">
+        <title th:text="${title} + ' | CyberShield Pakistan'">CyberShield Pakistan</title>
+        <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
+        <link rel="stylesheet" th:href="@{/css/vendor/bootstrap.min.css}">
+        <link rel="stylesheet" th:href="@{/css/cybershield.css}">
+    </th:block>
+</head>
+<body>
+
+<!-- Icon helper: <i th:replace="~{fragments/layout :: icon('shield')}"></i> -->
+<svg class="ic" aria-hidden="true" focusable="false" th:fragment="icon(name)"><use th:href="@{/images/icons.svg} + '#' + ${name}"></use></svg>
+
+<!-- ===================================================================== -->
+<!-- Sidebar (reporter or moderator navigation)                             -->
+<!-- ===================================================================== -->
+<aside class="cs-sidebar" id="csSidebar" aria-label="Main navigation"
+       th:fragment="sidebar(active, moderator)">
+
+    <a class="cs-brand" th:href="@{/dashboard}">
+        <img th:src="@{/images/logo.svg}" alt="" width="40" height="40">
+        <span class="cs-brand-name">CyberShield Pakistan
+            <span class="cs-brand-sub">Community Cyber Threat Intelligence Platform</span>
+        </span>
+    </a>
+
+    <nav class="cs-nav">
+
+        <div class="cs-nav-label">Workspace</div>
+        <a th:href="@{/dashboard}" th:classappend="${active == 'dashboard'} ? 'active'">
+            <svg class="ic" aria-hidden="true"><use th:href="@{/images/icons.svg} + '#dashboard'"></use></svg>
+            Dashboard
+        </a>
+
+        <!-- Reporter navigation -->
+        <th:block th:unless="${moderator}">
+            <a th:href="@{/incidents/new}" th:classappend="${active == 'new'} ? 'active'">
+                <svg class="ic" aria-hidden="true"><use th:href="@{/images/icons.svg} + '#report'"></use></svg>
+                Report an incident
+            </a>
+            <a th:href="@{/incidents/mine}" th:classappend="${active == 'mine'} ? 'active'">
+                <svg class="ic" aria-hidden="true"><use th:href="@{/images/icons.svg} + '#list'"></use></svg>
+                My reports
+            </a>
+            <div class="cs-nav-label">Awareness</div>
+            <a th:href="@{/alerts}" th:classappend="${active == 'public'} ? 'active'">
+                <svg class="ic" aria-hidden="true"><use th:href="@{/images/icons.svg} + '#alert'"></use></svg>
+                Public threat alerts
+            </a>
+        </th:block>
+
+        <!-- Moderator navigation -->
+        <th:block th:if="${moderator}">
+            <a th:href="@{/moderator/incidents}" th:classappend="${active == 'queue'} ? 'active'">
+                <svg class="ic" aria-hidden="true"><use th:href="@{/images/icons.svg} + '#inbox'"></use></svg>
+                Incident review queue
+            </a>
+
+            <div class="cs-nav-label">Threat intelligence</div>
+            <a th:href="@{/moderator/analytics}" th:classappend="${active == 'analytics'} ? 'active'">
+                <svg class="ic" aria-hidden="true"><use th:href="@{/images/icons.svg} + '#chart'"></use></svg>
+                Regional analytics
+            </a>
+            <a th:href="@{/moderator/threat-map}" th:classappend="${active == 'map'} ? 'active'">
+                <svg class="ic" aria-hidden="true"><use th:href="@{/images/icons.svg} + '#map'"></use></svg>
+                Pakistan threat map
+            </a>
+            <a th:href="@{/moderator/emerging-threats}" th:classappend="${active == 'emerging'} ? 'active'">
+                <svg class="ic" aria-hidden="true"><use th:href="@{/images/icons.svg} + '#radar'"></use></svg>
+                Emerging scam patterns
+            </a>
+
+            <div class="cs-nav-label">Public awareness</div>
+            <a th:href="@{/moderator/alerts}" th:classappend="${active == 'alerts-admin'} ? 'active'">
+                <svg class="ic" aria-hidden="true"><use th:href="@{/images/icons.svg} + '#siren'"></use></svg>
+                Manage threat alerts
+            </a>
+            <a th:href="@{/alerts}" th:classappend="${active == 'public'} ? 'active'">
+                <svg class="ic" aria-hidden="true"><use th:href="@{/images/icons.svg} + '#globe'"></use></svg>
+                Public portal
+            </a>
+        </th:block>
+
+    </nav>
+
+    <div class="cs-side-foot">
+        <div class="cs-role">
+            <span class="cs-avatar">
+                <svg class="ic" aria-hidden="true"><use th:href="@{/images/icons.svg} + '#shield'"></use></svg>
+            </span>
+            <span>
+                Signed in as
+                <strong th:text="${moderator} ? 'Moderator' : 'Reporter'">Reporter</strong>
+            </span>
+        </div>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn btn-outline-secondary btn-sm cs-logout">
+                <svg class="ic" aria-hidden="true"><use th:href="@{/images/icons.svg} + '#logout'"></use></svg>
+                Log out
+            </button>
+        </form>
+    </div>
+</aside>
+
+<!-- ===================================================================== -->
+<!-- Top bar: mobile menu button + breadcrumb                               -->
+<!-- ===================================================================== -->
+<header class="cs-topbar" th:fragment="topbar(section, page)">
+    <button type="button" class="cs-iconbtn" data-cs-nav-toggle
+            aria-label="Open navigation" aria-controls="csSidebar" aria-expanded="false">
+        <svg class="ic" aria-hidden="true"><use th:href="@{/images/icons.svg} + '#menu'"></use></svg>
+    </button>
+    <nav class="cs-crumbs" aria-label="Breadcrumb">
+        <span th:text="${section}">Workspace</span>
+        <svg class="ic" aria-hidden="true"><use th:href="@{/images/icons.svg} + '#chevron'"></use></svg>
+        <strong th:text="${page}">Page</strong>
+    </nav>
+</header>
+
+<!-- Footer -->
+<footer class="cs-footer" th:fragment="footer">
+    <span>CyberShield Pakistan &middot; Community Cyber Threat Intelligence Platform</span>
+    <span>&copy; 2026 CyberShield Pakistan. All rights reserved.</span>
+</footer>
+
+<!-- Mobile sidebar scrim + shared scripts -->
+<th:block th:fragment="scripts">
+    <div class="cs-scrim" data-cs-nav-toggle aria-hidden="true"></div>
+    <script th:src="@{/js/vendor/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/js/cybershield.js}"></script>
+</th:block>
+
+<!-- ===================================================================== -->
+<!-- Public (signed-out friendly) header used by /alerts                    -->
+<!-- ===================================================================== -->
+<header class="pub-header" th:fragment="publicHeader">
+    <div class="inner">
+        <a class="cs-brand" th:href="@{/}">
+            <img th:src="@{/images/logo.svg}" alt="" width="36" height="36">
+            <span class="cs-brand-name">CyberShield Pakistan
+                <span class="cs-brand-sub">Community Cyber Threat Intelligence Platform</span>
+            </span>
+        </a>
+        <div class="ms-auto d-flex gap-2">
+            <a th:href="@{/dashboard}" class="btn btn-outline-secondary btn-sm">Dashboard</a>
+            <a th:href="@{/login}" class="btn btn-primary btn-sm">Sign in</a>
+        </div>
+    </div>
+</header>
+
+</body>
+</html>
