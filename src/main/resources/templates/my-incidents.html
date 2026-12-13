@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head>
+    <th:block th:replace="~{fragments/layout :: headAssets('My Reports')}"></th:block>
+</head>
+<body>
+
+<div class="cs-shell">
+
+    <aside th:replace="~{fragments/layout :: sidebar('mine', false)}"></aside>
+
+    <div class="cs-main">
+
+        <header th:replace="~{fragments/layout :: topbar('Reporter workspace', 'My reports')}"></header>
+
+        <main class="cs-content">
+
+            <div class="cs-pagehead">
+                <div>
+                    <h1>My Incident Reports</h1>
+                    <p>View the reports you have submitted and their current status.</p>
+                </div>
+                <div class="actions">
+                    <a class="btn btn-primary" th:href="@{/incidents/new}">
+                        <svg th:replace="~{fragments/layout :: icon('plus')}"></svg> New Report
+                    </a>
+                </div>
+            </div>
+
+            <div th:if="${param.submitted}" class="alert alert-success">
+                Your incident report has been submitted successfully.
+            </div>
+
+            <div class="cs-card flush">
+
+                <div th:if="${#lists.isEmpty(incidents)}"
+                     class="cs-empty py-5">
+                    <svg th:replace="~{fragments/layout :: icon('inbox')}"></svg>
+                    <h5>No reports submitted yet</h5>
+                    <p class="mb-3">
+                        Your submitted incidents will appear here.
+                    </p>
+                    <a th:href="@{/incidents/new}" class="btn btn-primary">
+                        Submit Your First Report
+                    </a>
+                </div>
+
+                <div th:unless="${#lists.isEmpty(incidents)}"
+                     class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Incident Date</th>
+                            <th>Status</th>
+                            <th>Submitted On</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                        <tr th:each="incident : ${incidents}"
+                            th:attr="data-status=${incident.status.name()}">
+                            <td class="ref c-ref" th:text="${incident.referenceCode}"></td>
+                            <td class="title-cell c-title" th:text="${incident.title}"></td>
+                            <td class="c-cat" th:text="${incident.category.name}"></td>
+                            <td class="c-date num" th:text="${incident.incidentDate}"></td>
+                            <td>
+                                <span class="cs-badge"
+                                      th:classappend="${'st-' + #strings.toLowerCase(incident.status.name())}"
+                                      th:text="${#strings.replace(incident.status.name(), '_', ' ')}">
+                                </span>
+                            </td>
+                            <td class="num text-muted" th:text="${#temporals.format(incident.createdAt, 'dd MMM yyyy, hh:mm a')}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+            <div class="mt-4">
+                <a th:href="@{/dashboard}" class="btn btn-outline-secondary">
+                    <svg th:replace="~{fragments/layout :: icon('arrow-left')}"></svg> Back to Dashboard
+                </a>
+            </div>
+
+        </main>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

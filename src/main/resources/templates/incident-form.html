@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head>
+    <th:block th:replace="~{fragments/layout :: headAssets('Submit Incident')}"></th:block>
+</head>
+<body>
+
+<div class="cs-shell">
+
+    <aside th:replace="~{fragments/layout :: sidebar('new', false)}"></aside>
+
+    <div class="cs-main">
+
+        <header th:replace="~{fragments/layout :: topbar('Reporter workspace', 'Report an incident')}"></header>
+
+        <main class="cs-content">
+
+            <div class="cs-pagehead">
+                <div>
+                    <h1>Report a Cyber Incident</h1>
+                    <p>
+                        Provide accurate details so the moderation team
+                        can review your report.
+                    </p>
+                </div>
+                <div class="actions">
+                    <a class="btn btn-outline-secondary" th:href="@{/dashboard}">
+                        <svg th:replace="~{fragments/layout :: icon('arrow-left')}"></svg> Dashboard
+                    </a>
+                </div>
+            </div>
+
+            <div class="g12">
+
+                <!-- Form -->
+                <section class="c8">
+                    <div class="cs-card">
+
+                        <div th:if="${submissionError}"
+                             class="alert alert-danger"
+                             th:text="${submissionError}"></div>
+
+                        <form th:action="@{/incidents}"
+                              th:object="${incidentRequest}"
+                              method="post">
+
+                            <div class="row g-3">
+
+                                <div class="col-12">
+                                    <label class="form-label">Incident Title</label>
+                                    <input type="text" class="form-control"
+                                           th:field="*{title}"
+                                           placeholder="Briefly describe the incident">
+                                    <small class="text-danger"
+                                           th:errors="*{title}"></small>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Category</label>
+                                    <select class="form-select"
+                                            th:field="*{categoryId}">
+                                        <option value="">Select a category</option>
+                                        <option th:each="category : ${categories}"
+                                                th:value="${category.id}"
+                                                th:text="${category.name}">
+                                        </option>
+                                    </select>
+                                    <small class="text-danger"
+                                           th:errors="*{categoryId}"></small>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Incident Date</label>
+                                    <input type="date" class="form-control"
+                                           th:field="*{incidentDate}">
+                                    <small class="text-danger"
+                                           th:errors="*{incidentDate}"></small>
+                                </div>
+
+                            </div>
+
+                            <div class="cs-form-section">
+                                <h2>Incident Location</h2>
+                                <p class="text-muted small mb-3">
+                                    Select where the incident occurred, if known.
+                                </p>
+
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Province / Region (Optional)</label>
+                                        <select class="form-select"
+                                                th:field="*{province}">
+                                            <option value="">Select province or region</option>
+                                            <option value="Punjab">Punjab</option>
+                                            <option value="Sindh">Sindh</option>
+                                            <option value="Khyber Pakhtunkhwa">Khyber Pakhtunkhwa</option>
+                                            <option value="Balochistan">Balochistan</option>
+                                            <option value="Islamabad Capital Territory">Islamabad Capital Territory</option>
+                                            <option value="Gilgit-Baltistan">Gilgit-Baltistan</option>
+                                            <option value="Azad Jammu and Kashmir">Azad Jammu and Kashmir</option>
+                                        </select>
+                                        <small class="text-danger"
+                                               th:errors="*{province}"></small>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">City (Optional)</label>
+                                        <input type="text" class="form-control"
+                                               th:field="*{city}"
+                                               maxlength="100"
+                                               placeholder="e.g. Lahore, Karachi, Islamabad">
+                                        <small class="text-danger"
+                                               th:errors="*{city}"></small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="cs-form-section">
+                                <h2>Incident Details</h2>
+                                <p class="text-muted small mb-3">
+                                    What happened, where it happened and anything that helps reviewers.
+                                </p>
+
+                                <div class="row g-3">
+
+                                    <div class="col-12">
+                                        <label class="form-label">Affected Platform (Optional)</label>
+                                        <input type="text" class="form-control"
+                                               th:field="*{affectedPlatform}"
+                                               placeholder="e.g. Facebook, WhatsApp, Banking app">
+                                        <small class="text-danger"
+                                               th:errors="*{affectedPlatform}"></small>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="form-label">Incident Description</label>
+                                        <textarea class="form-control" rows="6"
+                                                  th:field="*{description}"
+                                                  placeholder="Explain what happened, including relevant details."></textarea>
+                                        <small class="text-danger"
+                                               th:errors="*{description}"></small>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="form-label">Evidence URL (Optional)</label>
+                                        <input type="url" class="form-control"
+                                               th:field="*{evidenceUrl}"
+                                               placeholder="https://example.com">
+                                        <small class="text-danger"
+                                               th:errors="*{evidenceUrl}"></small>
+                                        <div class="form-text">
+                                            Only provide a link you are authorised to share.
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2 mt-4">
+                                <button type="submit" class="btn btn-primary px-4">
+                                    Submit Incident
+                                </button>
+                                <a class="btn btn-outline-secondary" th:href="@{/dashboard}">Cancel</a>
+                            </div>
+                        </form>
+
+                    </div>
+                </section>
+
+                <!-- Guidance -->
+                <aside class="c4">
+                    <div class="d-flex flex-column gap-3">
+
+                        <div class="alert alert-info mb-0">
+                            <strong>Keep credentials private.</strong>
+                            Never include passwords, OTPs, bank PINs or other
+                            private credentials. Evidence file uploads are
+                            not supported; you may provide an optional URL.
+                        </div>
+
+                        <div class="alert alert-secondary mb-0">
+                            <strong>Location privacy:</strong>
+                            Province and city help us understand regional
+                            cyber incident trends. Exact home addresses are
+                            not required. Both fields are optional.
+                        </div>
+
+                        <div class="cs-card">
+                            <h2 class="cs-card-title mb-3"><svg th:replace="~{fragments/layout :: icon('shield')}"></svg> What happens next</h2>
+                            <ul class="cs-tips">
+                                <li><svg th:replace="~{fragments/layout :: icon('check-circle')}"></svg><span>Your report is saved with a reference code.</span></li>
+                                <li><svg th:replace="~{fragments/layout :: icon('check-circle')}"></svg><span>A moderator reviews it and updates its status.</span></li>
+                                <li><svg th:replace="~{fragments/layout :: icon('check-circle')}"></svg><span>You are notified on your dashboard when the status changes.</span></li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </aside>
+
+            </div>
+
+        </main>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
