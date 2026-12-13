@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head>
+    <th:block th:replace="~{fragments/layout :: headAssets('Cyber Threat Alerts')}"></th:block>
+</head>
+<body>
+
+<header th:replace="~{fragments/layout :: publicHeader}"></header>
+
+<section class="pub-hero">
+    <div class="inner">
+        <h1>Public Cyber Threat Alerts</h1>
+        <p>
+            Stay informed about emerging online scams and learn how to protect yourself.
+        </p>
+    </div>
+</section>
+
+<main class="pub-main">
+
+    <div class="alert alert-warning">
+        <strong>Stay alert:</strong>
+        These warnings are based on reported cyber threat patterns and moderator assessments.
+        They are public awareness notices, not proof that every reported incident is verified.
+    </div>
+
+    <div th:if="${#lists.isEmpty(alerts)}"
+         class="cs-card">
+        <div class="cs-empty py-5">
+            <svg th:replace="~{fragments/layout :: icon('shield')}"></svg>
+            <h5>No active public alerts</h5>
+            <p class="mb-0">
+                There are currently no published threat alerts. Please check again later.
+            </p>
+        </div>
+    </div>
+
+    <div class="auto-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))"
+         th:unless="${#lists.isEmpty(alerts)}">
+
+        <div th:each="alert : ${alerts}"
+             th:attr="data-risk=${alert.riskLevel.name()}">
+            <div class="cs-card alert-card"
+                 th:classappend="${'risk-' + #strings.toLowerCase(alert.riskLevel.name()) + '-card'}">
+
+                <div class="d-flex justify-content-between align-items-start gap-3">
+                    <span class="cs-badge"
+                          th:classappend="${'risk-' + #strings.toLowerCase(alert.riskLevel.name())}"
+                          th:text="${alert.riskLevel} + ' RISK'">
+                    </span>
+
+                    <small class="text-muted num"
+                           th:text="${#temporals.format(alert.createdAt, 'dd MMM yyyy')}">
+                    </small>
+                </div>
+
+                <h2 th:text="${alert.title}"></h2>
+
+                <p class="text-muted" th:text="${alert.summary}"></p>
+
+                <h3>What you should know</h3>
+                <p class="body text-break"
+                   th:text="${alert.description}"></p>
+
+                <div class="safe-box">
+                    <div class="inner">
+                        <h3>How to stay safe</h3>
+                        <p class="body text-break"
+                           th:text="${alert.preventionTips}"></p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</main>
+
+<footer class="cs-footer" style="max-width:1480px;margin:24px auto 0;padding-inline:32px">
+    <span>CyberShield Pakistan &mdash; Community Cyber Threat Intelligence Platform</span>
+    <span>&copy; 2026 CyberShield Pakistan. All rights reserved.</span>
+</footer>
+
+<script th:src="@{/js/vendor/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

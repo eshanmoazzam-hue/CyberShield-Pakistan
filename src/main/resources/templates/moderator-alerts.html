@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head>
+    <th:block th:replace="~{fragments/layout :: headAssets('Manage Threat Alerts')}"></th:block>
+</head>
+<body>
+
+<div class="cs-shell">
+
+    <aside th:replace="~{fragments/layout :: sidebar('alerts-admin', true)}"></aside>
+
+    <div class="cs-main">
+
+        <header th:replace="~{fragments/layout :: topbar('Public awareness', 'Manage threat alerts')}"></header>
+
+        <main class="cs-content">
+
+            <div class="cs-pagehead">
+                <div>
+                    <h1>Public Threat Alerts</h1>
+                    <p>Create and manage cybersecurity warnings for the public.</p>
+                </div>
+                <div class="actions">
+                    <a th:href="@{/alerts}" class="btn btn-outline-secondary">
+                        <svg th:replace="~{fragments/layout :: icon('globe')}"></svg> Public portal
+                    </a>
+                    <a th:href="@{/moderator/alerts/new}" class="btn btn-primary">
+                        <svg th:replace="~{fragments/layout :: icon('plus')}"></svg> Create Alert
+                    </a>
+                </div>
+            </div>
+
+            <div th:if="${param.created}" class="alert alert-success">
+                Alert created successfully. Review it and publish when ready.
+            </div>
+
+            <div th:if="${param.updated}" class="alert alert-info">
+                Alert publication status updated.
+            </div>
+
+            <div class="cs-card flush">
+
+                <div th:if="${#lists.isEmpty(alerts)}" class="cs-empty py-5">
+                    <svg th:replace="~{fragments/layout :: icon('siren')}"></svg>
+                    <h5>No alerts created yet</h5>
+                    <p class="mb-3">Create your first public threat alert.</p>
+                    <a th:href="@{/moderator/alerts/new}" class="btn btn-primary">Create Alert</a>
+                </div>
+
+                <div class="table-responsive" th:unless="${#lists.isEmpty(alerts)}">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                        <tr>
+                            <th>Alert</th>
+                            <th>Risk Level</th>
+                            <th>Date Created</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="alert : ${alerts}">
+                            <td class="title-cell">
+                                <strong th:text="${alert.title}"></strong>
+                                <div class="small text-muted" th:text="${alert.summary}"></div>
+                            </td>
+                            <td>
+                                <span class="cs-badge"
+                                      th:classappend="${'risk-' + #strings.toLowerCase(alert.riskLevel.name())}"
+                                      th:text="${alert.riskLevel}">
+                                </span>
+                            </td>
+                            <td class="num text-muted" th:text="${#temporals.format(alert.createdAt, 'dd MMM yyyy')}"></td>
+                            <td>
+                                <span th:if="${alert.published}" class="cs-badge pub-yes">Published</span>
+                                <span th:unless="${alert.published}" class="cs-badge pub-no">Draft</span>
+                            </td>
+                            <td>
+                                <form th:action="@{/moderator/alerts/{id}/toggle(id=${alert.id})}"
+                                      method="post">
+                                    <button type="submit"
+                                            class="btn btn-sm"
+                                            th:classappend="${alert.published ? 'btn-outline-danger' : 'btn-success'}"
+                                            th:text="${alert.published ? 'Unpublish' : 'Publish'}">
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </main>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head>
+    <th:block th:replace="~{fragments/layout :: headAssets('Create Threat Alert')}"></th:block>
+</head>
+<body>
+
+<div class="cs-shell">
+
+    <aside th:replace="~{fragments/layout :: sidebar('alerts-admin', true)}"></aside>
+
+    <div class="cs-main">
+
+        <header th:replace="~{fragments/layout :: topbar('Manage threat alerts', 'Create alert')}"></header>
+
+        <main class="cs-content">
+
+            <div class="cs-pagehead">
+                <div>
+                    <h1>Create Public Threat Alert</h1>
+                    <p>Prepare a clear warning to help people recognise and avoid cyber threats.</p>
+                </div>
+                <div class="actions">
+                    <a th:href="@{/moderator/alerts}" class="btn btn-outline-secondary">
+                        <svg th:replace="~{fragments/layout :: icon('arrow-left')}"></svg> Back
+                    </a>
+                </div>
+            </div>
+
+            <div class="g12">
+
+                <section class="c8">
+                    <div class="cs-card">
+
+                        <form th:action="@{/moderator/alerts}"
+                              th:object="${alertRequest}"
+                              method="post">
+
+                            <div class="row g-3">
+
+                                <div class="col-12">
+                                    <label class="form-label">Alert Title</label>
+                                    <input type="text" class="form-control"
+                                           th:field="*{title}"
+                                           maxlength="150"
+                                           placeholder="Example: Fake Banking Verification Messages">
+                                    <div class="text-danger small"
+                                         th:errors="*{title}"></div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">Short Summary</label>
+                                    <input type="text" class="form-control"
+                                           th:field="*{summary}"
+                                           maxlength="500"
+                                           placeholder="Briefly explain the threat">
+                                    <div class="text-danger small"
+                                         th:errors="*{summary}"></div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Risk Level</label>
+                                    <select class="form-select" th:field="*{riskLevel}">
+                                        <option value="">Select risk level</option>
+                                        <option th:each="level : ${riskLevels}"
+                                                th:value="${level}"
+                                                th:text="${level}">
+                                        </option>
+                                    </select>
+                                    <div class="text-danger small"
+                                         th:errors="*{riskLevel}"></div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">Detailed Description</label>
+                                    <textarea class="form-control" rows="6"
+                                              th:field="*{description}"
+                                              placeholder="Explain how the suspected scam works and what people should watch for."></textarea>
+                                    <div class="text-danger small"
+                                         th:errors="*{description}"></div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">Prevention Tips</label>
+                                    <textarea class="form-control" rows="6"
+                                              th:field="*{preventionTips}"
+                                              placeholder="Write practical steps people can take to protect themselves."></textarea>
+                                    <div class="text-danger small"
+                                         th:errors="*{preventionTips}"></div>
+                                </div>
+
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2 mt-4">
+                                <button type="submit" class="btn btn-primary px-4">
+                                    Save Alert as Draft
+                                </button>
+
+                                <a th:href="@{/moderator/alerts}"
+                                   class="btn btn-outline-secondary">
+                                    Cancel
+                                </a>
+                            </div>
+
+                        </form>
+                    </div>
+                </section>
+
+                <aside class="c4">
+                    <div class="d-flex flex-column gap-3">
+
+                        <div class="alert alert-info mb-0">
+                            New alerts are saved as drafts. They become publicly visible only after a moderator publishes them.
+                        </div>
+
+                        <div class="cs-card">
+                            <h2 class="cs-card-title mb-3"><svg th:replace="~{fragments/layout :: icon('siren')}"></svg> Writing a good alert</h2>
+                            <ul class="cs-tips">
+                                <li><svg th:replace="~{fragments/layout :: icon('check-circle')}"></svg><span>Describe how the scam works in plain language.</span></li>
+                                <li><svg th:replace="~{fragments/layout :: icon('check-circle')}"></svg><span>Choose a risk level that matches the harm and how widespread it is.</span></li>
+                                <li><svg th:replace="~{fragments/layout :: icon('check-circle')}"></svg><span>Give concrete steps people can take today.</span></li>
+                                <li><svg th:replace="~{fragments/layout :: icon('check-circle')}"></svg><span>Do not include personal details of any reporter.</span></li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </aside>
+
+            </div>
+
+        </main>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
