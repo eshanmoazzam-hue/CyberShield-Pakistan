@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head>
+    <th:block th:replace="~{fragments/layout :: headAssets('Sign in')}"></th:block>
+    <link rel="preload" as="image" th:href="@{/images/login-poster.jpg}">
+</head>
+<body class="auth-body">
+
+<main class="auth-shell">
+
+    <!-- Background: muted looping video with static poster fallback -->
+    <div class="auth-bg" aria-hidden="true"></div>
+    <video class="auth-video" autoplay muted loop playsinline preload="metadata"
+           disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"
+           th:poster="@{/images/login-poster.jpg}">
+        <source th:src="@{/images/login-bg.mp4}" type="video/mp4">
+    </video>
+    <div class="auth-overlay" aria-hidden="true"></div>
+
+    <a th:href="@{/alerts}" class="btn btn-outline-light btn-sm auth-top-link">
+        <svg th:replace="~{fragments/layout :: icon('alert')}"></svg>
+        Public threat alerts
+    </a>
+
+    <!-- Branding -->
+    <section class="auth-brand">
+        <img class="logo" th:src="@{/images/logo.svg}" alt="CyberShield Pakistan logo">
+        <h1>CyberShield Pakistan</h1>
+        <p class="sub">Community Cyber Threat Intelligence Platform</p>
+        <p class="tag">
+            Turning community-reported cyber incidents into regional threat
+            awareness and practical protection for people across Pakistan.
+        </p>
+        <ul class="auth-points">
+            <li>
+                <svg th:replace="~{fragments/layout :: icon('users')}"></svg>
+                <span><strong>Community reporting</strong>Share scams and attacks you have faced</span>
+            </li>
+            <li>
+                <svg th:replace="~{fragments/layout :: icon('map')}"></svg>
+                <span><strong>Regional awareness</strong>See where threats are being reported</span>
+            </li>
+            <li>
+                <svg th:replace="~{fragments/layout :: icon('radar')}"></svg>
+                <span><strong>Scam pattern detection</strong>Spot recurring tactics early</span>
+            </li>
+            <li>
+                <svg th:replace="~{fragments/layout :: icon('bell')}"></svg>
+                <span><strong>Public alerts</strong>Practical advice to stay safe online</span>
+            </li>
+        </ul>
+    </section>
+
+    <!-- Sign-in panel -->
+    <section class="auth-panel" aria-labelledby="loginTitle">
+        <h2 id="loginTitle">Sign in</h2>
+        <p class="lead-sm">Access your CyberShield workspace.</p>
+
+        <div class="alert alert-success" th:if="${param.registered}">
+            Account created successfully. You can now sign in.
+        </div>
+
+        <div class="alert alert-danger" th:if="${param.error}">
+            Invalid email or password.
+        </div>
+
+        <div class="alert alert-info" th:if="${param.logout}">
+            You have been logged out.
+        </div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="mb-3">
+                <label class="form-label" for="username">Email address</label>
+                <div class="input-icon">
+                    <svg th:replace="~{fragments/layout :: icon('mail')}"></svg>
+                    <input type="email" id="username" name="username" class="form-control"
+                           placeholder="name@example.com" autocomplete="username" required>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label" for="password">Password</label>
+                <div class="input-icon has-reveal">
+                    <svg th:replace="~{fragments/layout :: icon('lock')}"></svg>
+                    <input type="password" id="password" name="password" class="form-control"
+                           placeholder="Enter your password" autocomplete="current-password" required>
+                    <button type="button" class="reveal" data-reveal="password"
+                            aria-label="Show password" aria-pressed="false">
+                        <svg class="ic" aria-hidden="true"><use th:href="@{/images/icons.svg} + '#eye'"></use></svg>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2">
+                Sign In
+            </button>
+        </form>
+
+        <p class="auth-switch">
+            Don't have an account?
+            <a th:href="@{/register}">Create account</a>
+        </p>
+        <p class="auth-fine">
+            Never share passwords, OTPs or bank PINs with anyone, including through this platform.
+        </p>
+    </section>
+
+</main>
+
+<script th:src="@{/js/cybershield.js}"></script>
+</body>
+</html>

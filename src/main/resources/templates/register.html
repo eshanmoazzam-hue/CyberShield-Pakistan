@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head>
+    <th:block th:replace="~{fragments/layout :: headAssets('Create account')}"></th:block>
+    <link rel="preload" as="image" th:href="@{/images/login-poster.jpg}">
+</head>
+<body class="auth-body">
+
+<main class="auth-shell">
+
+    <div class="auth-bg" aria-hidden="true"></div>
+    <video class="auth-video" autoplay muted loop playsinline preload="metadata"
+           disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"
+           th:poster="@{/images/login-poster.jpg}">
+        <source th:src="@{/images/login-bg.mp4}" type="video/mp4">
+    </video>
+    <div class="auth-overlay" aria-hidden="true"></div>
+
+    <a th:href="@{/alerts}" class="btn btn-outline-light btn-sm auth-top-link">
+        <svg th:replace="~{fragments/layout :: icon('alert')}"></svg>
+        Public threat alerts
+    </a>
+
+    <section class="auth-brand">
+        <img class="logo" th:src="@{/images/logo.svg}" alt="CyberShield Pakistan logo">
+        <h1>CyberShield Pakistan</h1>
+        <p class="sub">Community Cyber Threat Intelligence Platform</p>
+        <p class="tag">
+            Join the community helping Pakistan recognise scams, report
+            cyber incidents and build shared cybersecurity awareness.
+        </p>
+        <ul class="auth-points">
+            <li>
+                <svg th:replace="~{fragments/layout :: icon('report')}"></svg>
+                <span><strong>Report incidents</strong>Describe what happened, without private credentials</span>
+            </li>
+            <li>
+                <svg th:replace="~{fragments/layout :: icon('clock')}"></svg>
+                <span><strong>Track review status</strong>Follow every report you submit</span>
+            </li>
+            <li>
+                <svg th:replace="~{fragments/layout :: icon('shield')}"></svg>
+                <span><strong>Reviewed by moderators</strong>Reports are assessed before any public warning</span>
+            </li>
+            <li>
+                <svg th:replace="~{fragments/layout :: icon('bell')}"></svg>
+                <span><strong>Stay informed</strong>Read public alerts and prevention tips</span>
+            </li>
+        </ul>
+    </section>
+
+    <section class="auth-panel" aria-labelledby="regTitle">
+        <h2 id="regTitle">Create your account</h2>
+        <p class="lead-sm">Register as a reporter to submit and track incidents.</p>
+
+        <div class="alert alert-danger" th:if="${registrationError}"
+             th:text="${registrationError}"></div>
+
+        <form th:action="@{/register}" th:object="${registerRequest}" method="post">
+
+            <div class="mb-3">
+                <label class="form-label">Full Name</label>
+                <input type="text" class="form-control" th:field="*{fullName}"
+                       placeholder="Enter your full name" autocomplete="name">
+                <small class="text-danger" th:errors="*{fullName}"></small>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Email Address</label>
+                <input type="email" class="form-control" th:field="*{email}"
+                       placeholder="name@example.com" autocomplete="email">
+                <small class="text-danger" th:errors="*{email}"></small>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Password</label>
+                <input type="password" class="form-control" th:field="*{password}"
+                       placeholder="At least 8 characters" autocomplete="new-password">
+                <small class="text-danger" th:errors="*{password}"></small>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2">
+                Create Account
+            </button>
+        </form>
+
+        <p class="auth-switch">
+            Already registered?
+            <a th:href="@{/login}">Sign in</a>
+        </p>
+    </section>
+
+</main>
+
+<script th:src="@{/js/cybershield.js}"></script>
+</body>
+</html>
