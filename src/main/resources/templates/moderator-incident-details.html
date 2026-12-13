@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head>
+    <th:block th:replace="~{fragments/layout :: headAssets('Incident Details')}"></th:block>
+</head>
+
+<body>
+
+<div class="cs-shell">
+
+    <aside th:replace="~{fragments/layout :: sidebar('queue', true)}"></aside>
+
+    <div class="cs-main">
+
+        <header th:replace="~{fragments/layout :: topbar('Incident review queue', 'Incident details')}"></header>
+
+        <main class="cs-content">
+
+            <!-- Page Heading -->
+            <div class="cs-pagehead">
+                <div>
+                    <h1>Incident Details</h1>
+                    <p>
+                        Review the submitted report, assess its information
+                        and update its review status.
+                    </p>
+                </div>
+                <div class="actions">
+                    <a th:href="@{/moderator/incidents}" class="btn btn-outline-secondary">
+                        <svg th:replace="~{fragments/layout :: icon('arrow-left')}"></svg> Back to Review Queue
+                    </a>
+                </div>
+            </div>
+
+            <!-- Feedback Messages -->
+            <div th:if="${successMessage}"
+                 class="alert alert-success alert-dismissible fade show"
+                 role="alert">
+                <span th:text="${successMessage}"></span>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close"></button>
+            </div>
+
+            <div th:if="${errorMessage}"
+                 class="alert alert-danger alert-dismissible fade show"
+                 role="alert">
+                <span th:text="${errorMessage}"></span>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close"></button>
+            </div>
+
+            <div class="g12">
+
+                <!-- Main Incident Information -->
+                <div class="c8">
+
+                    <div class="d-flex flex-column gap-4">
+
+                        <div class="cs-card">
+
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+
+                                <div>
+                                    <h2 class="cs-card-title">
+                                        <svg th:replace="~{fragments/layout :: icon('file-text')}"></svg>
+                                        Report Information
+                                    </h2>
+
+                                    <small class="text-muted">
+                                        Reference:
+                                        <span class="mono fw-semibold"
+                                              th:text="${incident.referenceCode}">
+                                        </span>
+                                    </small>
+                                </div>
+
+                                <span class="cs-badge"
+                                      th:classappend="${'st-' + #strings.toLowerCase(incident.status.name())}"
+                                      th:text="${#strings.replace(incident.status.name(), '_', ' ')}">
+                                </span>
+                            </div>
+
+                            <div class="mb-4">
+                                <div class="text-muted small mb-1">Incident Title</div>
+                                <div class="fs-5 fw-semibold"
+                                     th:text="${incident.title}">
+                                </div>
+                            </div>
+
+                            <dl class="dl-grid mb-4">
+
+                                <div>
+                                    <dt>Category</dt>
+                                    <dd th:text="${incident.category.name}"></dd>
+                                </div>
+
+                                <div>
+                                    <dt>Incident Date</dt>
+                                    <dd th:text="${incident.incidentDate}"></dd>
+                                </div>
+
+                                <div>
+                                    <dt>Province</dt>
+                                    <dd th:text="${incident.province != null
+                                        and !#strings.isEmpty(incident.province)
+                                        ? incident.province : 'Not provided'}"></dd>
+                                </div>
+
+                                <div>
+                                    <dt>City</dt>
+                                    <dd th:text="${incident.city != null
+                                        and !#strings.isEmpty(incident.city)
+                                        ? incident.city : 'Not provided'}"></dd>
+                                </div>
+
+                                <div>
+                                    <dt>Affected Platform</dt>
+                                    <dd th:text="${incident.affectedPlatform != null
+                                        and !#strings.isEmpty(incident.affectedPlatform)
+                                        ? incident.affectedPlatform : 'Not provided'}"></dd>
+                                </div>
+
+                                <div>
+                                    <dt>Submitted On</dt>
+                                    <dd th:text="${incident.createdAt != null
+                                        ? #temporals.format(incident.createdAt, 'dd MMM yyyy, hh:mm a')
+                                        : 'Not available'}"></dd>
+                                </div>
+
+                            </dl>
+
+                            <div class="text-muted small mb-2">
+                                Incident Description
+                            </div>
+
+                            <div class="description-box"
+                                 th:text="${incident.description}">
+                            </div>
+
+                            <div class="mt-4">
+                                <div class="text-muted small mb-2">
+                                    Evidence Reference
+                                </div>
+
+                                <span th:if="${incident.evidenceUrl == null
+                                    or #strings.isEmpty(incident.evidenceUrl)}"
+                                      class="text-muted">
+                                    No evidence URL provided.
+                                </span>
+
+                                <!-- Display as text, not as a clickable link -->
+                                <div th:if="${incident.evidenceUrl != null
+                                    and !#strings.isEmpty(incident.evidenceUrl)}"
+                                     class="evidence-box"
+                                     th:text="${incident.evidenceUrl}">
+                                </div>
+
+                                <small class="text-muted d-block mt-2">
+                                    Treat submitted evidence links as untrusted.
+                                    Verify them carefully before opening.
+                                </small>
+                            </div>
+
+                        </div>
+
+                        <!-- Reporter Information -->
+                        <div class="cs-card">
+
+                            <h2 class="cs-card-title mb-3">
+                                <svg th:replace="~{fragments/layout :: icon('user')}"></svg>
+                                Reporter Information
+                            </h2>
+
+                            <dl class="dl-grid mb-0">
+
+                                <div>
+                                    <dt>Full Name</dt>
+                                    <dd th:text="${incident.reporter.fullName}"></dd>
+                                </div>
+
+                                <div>
+                                    <dt>Email Address</dt>
+                                    <dd th:text="${incident.reporter.email}"></dd>
+                                </div>
+
+                            </dl>
+
+                            <div class="alert alert-secondary mt-4 mb-0 small">
+                                Reporter information is confidential and must
+                                not be disclosed outside authorised review activities.
+                            </div>
+
+                        </div>
+
+                        <!-- Status History -->
+                        <div class="cs-card">
+
+                            <h2 class="cs-card-title mb-3">
+                                <svg th:replace="~{fragments/layout :: icon('clock')}"></svg>
+                                Review History
+                            </h2>
+
+                            <div th:if="${#lists.isEmpty(history)}"
+                                 class="alert alert-secondary mb-0">
+                                No status changes have been recorded yet.
+                            </div>
+
+                            <div class="timeline">
+                                <div th:each="record : ${history}"
+                                     class="history-item">
+
+                                    <h3 class="fs-6 fw-semibold mb-2">
+
+                                        <span th:text="${record.previousStatus}">
+                                        </span>
+
+                                        <span class="text-muted mx-1">&rarr;</span>
+
+                                        <span th:text="${record.newStatus}">
+                                        </span>
+
+                                    </h3>
+
+                                    <p class="text-muted small mb-1">
+                                        Reviewed by:
+                                        <span class="fw-semibold text-light"
+                                              th:text="${record.moderator.fullName}">
+                                        </span>
+                                    </p>
+
+                                    <p class="text-muted small mb-2"
+                                       th:text="${record.changedAt != null
+                                       ? #temporals.format(record.changedAt, 'dd MMM yyyy, hh:mm a')
+                                       : 'Time not available'}">
+                                    </p>
+
+                                    <div th:if="${record.reviewNote != null
+                                        and !#strings.isEmpty(record.reviewNote)}"
+                                         class="history-note">
+
+                                        <small class="text-muted fw-semibold">
+                                            Review Note
+                                        </small>
+
+                                        <p class="mb-0 mt-1"
+                                           style="white-space: pre-wrap; overflow-wrap: anywhere;"
+                                           th:text="${record.reviewNote}">
+                                        </p>
+
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Review Actions -->
+                <div class="c4">
+
+                    <div class="review-sticky">
+
+                        <div class="cs-card">
+
+                            <h2 class="cs-card-title mb-2">
+                                <svg th:replace="~{fragments/layout :: icon('shield')}"></svg>
+                                Review Actions
+                            </h2>
+
+                            <p class="text-muted small">
+                                Update the incident status after reviewing
+                                the submitted information.
+                            </p>
+
+                            <form th:action="@{/moderator/incidents/{id}/status(id=${incident.id})}"
+                                  method="post">
+
+                                <div class="mb-3">
+
+                                    <label for="status" class="form-label">
+                                        New Review Status
+                                    </label>
+
+                                    <select name="status"
+                                            id="status"
+                                            class="form-select"
+                                            required>
+
+                                        <option th:each="statusOption : ${statuses}"
+                                                th:value="${statusOption}"
+                                                th:text="${statusOption}"
+                                                th:selected="${statusOption == incident.status}">
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+                                <div class="mb-3">
+
+                                    <label for="reviewNote" class="form-label">
+                                        Review Note
+                                    </label>
+
+                                    <textarea name="reviewNote"
+                                              id="reviewNote"
+                                              class="form-control"
+                                              rows="5"
+                                              maxlength="2000"
+                                              placeholder="Record observations or explain your decision..."></textarea>
+
+                                    <div class="form-text">
+                                        Maximum 2000 characters.
+                                    </div>
+
+                                </div>
+
+                                <button type="submit"
+                                        class="btn btn-primary w-100">
+                                    Update Incident Status
+                                </button>
+
+                            </form>
+
+                            <hr class="my-4" style="border-color: var(--cs-border); opacity: 1;">
+
+                            <div class="small text-muted">
+                                <strong class="text-light">Review responsibility</strong>
+
+                                <p class="mt-2 mb-0">
+                                    A submitted report represents information
+                                    provided by a community member. Review its
+                                    details and available evidence before making
+                                    a verification decision.
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <a th:href="@{/moderator/incidents}"
+                           class="btn btn-outline-secondary w-100 mt-3">
+                            Back to Review Queue
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head>
+    <th:block th:replace="~{fragments/layout :: headAssets('Incident Review Queue')}"></th:block>
+    <style>
+        .filter-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 16px}
+        .filter-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-size:.82rem;font-weight:500;
+            color:#B6C3D6;background:var(--cs-inset);border:1px solid var(--cs-border);cursor:pointer}
+        .filter-chip:hover{border-color:#3A4D6B;color:#fff}
+        .filter-chip[aria-pressed="true"]{background:rgba(59,130,246,.18);border-color:#3B82F6;color:#fff}
+        .filter-chip b{font-variant-numeric:tabular-nums;font-weight:600;color:var(--cs-cyan)}
+    </style>
+</head>
+
+<body>
+
+<div class="cs-shell">
+
+    <aside th:replace="~{fragments/layout :: sidebar('queue', true)}"></aside>
+
+    <div class="cs-main">
+
+        <header th:replace="~{fragments/layout :: topbar('Moderator workspace', 'Incident review queue')}"></header>
+
+        <main class="cs-content">
+
+            <!-- Page Heading -->
+            <div class="cs-pagehead">
+                <div>
+                    <h1>Incident Review Queue</h1>
+                    <p>Review and monitor cyber incident reports submitted by reporters.</p>
+                </div>
+                <div class="actions">
+                    <a th:href="@{/dashboard}" class="btn btn-outline-secondary">
+                        <svg th:replace="~{fragments/layout :: icon('arrow-left')}"></svg> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+
+            <!-- Incident Queue -->
+            <div class="cs-card flush">
+
+                <div class="cs-card-head">
+                    <h2 class="cs-card-title">Submitted Incident Reports</h2>
+
+                    <span class="cs-badge plain"
+                          th:text="${#lists.size(incidents)} + ' Reports'">
+                    </span>
+                </div>
+
+                <!-- Empty Queue Message -->
+                <div th:if="${#lists.isEmpty(incidents)}"
+                     class="alert alert-info m-3">
+                    No incident reports have been submitted yet.
+                </div>
+
+                <th:block th:unless="${#lists.isEmpty(incidents)}">
+
+                    <div class="filter-chips mt-3" id="statusFilters" role="group" aria-label="Filter by status" hidden></div>
+
+                    <!-- Incident Table -->
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle" id="incidentTable">
+
+                            <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Reporter</th>
+                                <th>Incident Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+
+                            <tr th:each="incident : ${incidents}"
+                                th:attr="data-status=${incident.status.name()}">
+
+                                <td class="ref c-ref" th:text="${incident.referenceCode}"></td>
+
+                                <td class="title-cell c-title" th:text="${incident.title}"></td>
+
+                                <td class="c-cat" th:text="${incident.category.name}"></td>
+
+                                <td class="c-reporter" th:text="${incident.reporter.fullName}"></td>
+
+                                <td class="c-date num" th:text="${incident.incidentDate}"></td>
+
+                                <td>
+                                    <span class="cs-badge"
+                                          th:classappend="${'st-' + #strings.toLowerCase(incident.status.name())}"
+                                          th:text="${#strings.replace(incident.status.name(), '_', ' ')}">
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <a th:href="@{/moderator/incidents/{id}(id=${incident.id})}"
+                                       class="btn btn-sm btn-outline-primary">
+                                        View Details
+                                    </a>
+                                </td>
+
+                            </tr>
+
+                            </tbody>
+                        </table>
+                    </div>
+
+                </th:block>
+
+            </div>
+
+        </main>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script>
+    /* Display-only helper: status counts + client-side row filter. No data is changed. */
+    (function () {
+        var table = document.getElementById('incidentTable');
+        var holder = document.getElementById('statusFilters');
+        if (!table || !holder) return;
+        var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr[data-status]'));
+        var counts = {};
+        rows.forEach(function (r) { var s = r.getAttribute('data-status'); counts[s] = (counts[s] || 0) + 1; });
+        var order = ['SUBMITTED', 'UNDER_REVIEW', 'MORE_INFO_NEEDED', 'VERIFIED', 'RESOLVED', 'REJECTED'];
+        var chips = [{ key: '', label: 'All', n: rows.length }];
+        order.forEach(function (s) { if (counts[s]) chips.push({ key: s, label: s.replace(/_/g, ' ').toLowerCase().replace(/^./, function (c) { return c.toUpperCase(); }), n: counts[s] }); });
+        chips.forEach(function (c, i) {
+            var b = document.createElement('button');
+            b.type = 'button'; b.className = 'filter-chip'; b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+            b.appendChild(document.createTextNode(c.label + ' '));
+            var n = document.createElement('b'); n.textContent = c.n; b.appendChild(n);
+            b.addEventListener('click', function () {
+                holder.querySelectorAll('.filter-chip').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+                b.setAttribute('aria-pressed', 'true');
+                rows.forEach(function (r) { r.hidden = !!c.key && r.getAttribute('data-status') !== c.key; });
+            });
+            holder.appendChild(b);
+        });
+        holder.hidden = false;
+    })();
+</script>
+
+</body>
+</html>
