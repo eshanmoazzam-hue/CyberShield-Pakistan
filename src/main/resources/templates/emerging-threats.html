@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+
+<head>
+    <th:block th:replace="~{fragments/layout :: headAssets('Emerging Threats')}"></th:block>
+</head>
+
+<body>
+
+<div class="cs-shell">
+
+    <aside th:replace="~{fragments/layout :: sidebar('emerging', true)}"></aside>
+
+    <div class="cs-main">
+
+        <header th:replace="~{fragments/layout :: topbar('Threat intelligence', 'Emerging scam patterns')}"></header>
+
+        <main class="cs-content">
+
+            <div class="cs-pagehead">
+                <div>
+                    <h1>Emerging Scam Pattern Detection</h1>
+                    <p>
+                        Identify recurring suspicious activity patterns
+                        from community-reported cyber incidents.
+                    </p>
+                </div>
+                <div class="actions">
+                    <a th:href="@{/moderator/alerts/new}" class="btn btn-primary">
+                        <svg th:replace="~{fragments/layout :: icon('siren')}"></svg> Create public alert
+                    </a>
+                </div>
+            </div>
+
+            <div class="alert alert-warning">
+                <strong>Important:</strong>
+                These patterns are automatically identified using
+                keyword matching. They are potential threats only
+                and require human review. They are not verified scams.
+            </div>
+
+            <div class="g12">
+
+                <!-- Summary -->
+                <div class="c3">
+                    <div class="cs-card">
+
+                        <h6 class="text-muted fw-medium">
+                            Potential Patterns Detected
+                        </h6>
+
+                        <div class="cs-kpi-val mb-2" style="font-size:2.6rem" th:text="${totalPatterns}">0</div>
+
+                        <p class="text-muted mb-0">
+                            Patterns matching at least two incident reports.
+                        </p>
+
+                    </div>
+                </div>
+
+                <!-- Patterns -->
+                <div class="c9">
+
+                    <div th:if="${#lists.isEmpty(patterns)}"
+                         class="alert alert-info">
+
+                        No recurring scam patterns have been detected yet.
+                        More incident reports may help identify emerging trends.
+
+                    </div>
+
+                    <div class="auto-grid wide">
+
+                        <div th:each="pattern : ${patterns}">
+
+                            <div class="cs-card">
+
+                                <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+
+                                    <h2 class="cs-card-title"
+                                        th:text="${pattern.patternName}">
+                                        Pattern Name
+                                    </h2>
+
+                                    <span class="cs-badge st-under_review">
+                                        Potential Pattern
+                                    </span>
+
+                                </div>
+
+                                <p class="text-muted"
+                                   th:text="${pattern.description}">
+                                    Pattern description
+                                </p>
+
+                                <div class="count-box mb-3">
+
+                                    <h3 th:text="${pattern.reportCount}">
+                                        0
+                                    </h3>
+
+                                    <small>Matching Reports</small>
+
+                                </div>
+
+                                <h6 class="fw-semibold">Detected Keywords</h6>
+
+                                <div>
+                                    <span class="keyword"
+                                          th:each="keyword : ${pattern.keywords}"
+                                          th:text="${keyword}">
+                                        keyword
+                                    </span>
+                                </div>
+
+                                <hr style="border-color: var(--cs-border); opacity: 1;">
+
+                                <p class="small text-muted mb-0">
+                                    Requires moderator review before
+                                    any conclusion or public warning.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
